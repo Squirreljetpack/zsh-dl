@@ -27,9 +27,7 @@ http.ytdlp() {
   log_stderr yt-dlp \
     -f "bestvideo[vcodec=av01]+bestaudio[acodec=opus]/best[ext=webm] / bv*+ba/b" \
     --abort-on-unavailable-fragments \
-    --cookies-from-browser $BROWSER \
     --print-to-file after_move:filepath $temp_file \
-    # -o "%(title)s.%(ext)s" \
     -o "%(playlist_title&{}|.)s/%(title)s.%(ext)s" \
     $ARGS \
     $TARGET >&2
@@ -47,7 +45,6 @@ http.ytdlp_audio() {
     -ciw \
     --extract-audio \
     --audio-format opus \
-    --cookies-from-browser $BROWSER \
     --print-to-file after_move:filepath $temp_file \
     -o "%(playlist_title&{}|.)s/%(title)s.%(ext)s" \
     $ARGS \
@@ -81,6 +78,16 @@ http.images() {
     local files=($dest/*(ND))
     (( $#files == 0 )) && rm -r $dest || warn "Preserved $dest due to files remaining"
   fi
+}
+
+# Adds .torrent urls and magnet links to the torrnado daemon.
+# Matched only for *.torrent urls and magnet: links via DEFAULT.ini.
+http.torrent() {
+  log_stderr torrnado add "$TARGET"
+}
+
+na.torrent() {
+  log_stderr torrnado add "$1"
 }
 
 # Example of fallback to image download if no video present i.e. reddit posts
